@@ -43,39 +43,54 @@
     <UnityVersion>6000.6.11f1</UnityVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Analyzer Include="C:\Users\Dell\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.3.2\Analyzers\Microsoft.Unity.Analyzers.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\Tools\BuildPipeline\Unity.Analyzers\Unity.Analyzers.Common.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\Tools\BuildPipeline\Unity.Analyzers\Unity.Analyzers.LongLiving.dll" />
+    <Analyzer Include="C:\Users\Dell\Grey-Hill-What-I-forgot-1-master\Library\PackageCache\com.unity.pipeline@5d81101b7228\Runtime\Analyzers\IlInterpreterAnalyzer.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\Microsoft.Extensions.Logging.Generators.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\BCLExtensions\TargetingPacks\netstandard2.1\analyzers\dotnet\roslyn4.0\cs\System.Text.Json.SourceGeneration.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Game\Scripts\Floor3\Floor3MapBuilder.cs" />
     <Compile Include="Assets\Game\Scripts\Manager\Chap2CutsceneController.cs" />
     <Compile Include="Assets\Back.cs" />
     <Compile Include="Assets\Game\Scripts\UI\InventorySlotUI.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4Interactable.cs" />
     <Compile Include="Assets\WireData.cs" />
     <Compile Include="Assets\Game\Scripts\Debug\SaveFilePathHelper.cs" />
     <Compile Include="Assets\Game\Scripts\NPC.cs" />
     <Compile Include="Assets\Elevator.cs" />
     <Compile Include="Assets\Game\Scripts\UnlockCutscene3.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4Controller.cs" />
+    <Compile Include="Assets\Game\Scripts\UI\HotelHealthHUD.cs" />
     <Compile Include="Assets\Game\Scripts\XButton.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4MemoryReviewDirector.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4GiantBoss.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor3\Floor3HUDAndUI.cs" />
     <Compile Include="Assets\Game\Scripts\Manager\LightingManager.cs" />
     <Compile Include="Assets\Game\Scripts\Manager\SFXManager.cs" />
     <Compile Include="Assets\Game\Scripts\PlayerManager.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4DestructibleProp.cs" />
     <Compile Include="Assets\Game\Scripts\CutsceneSkipHandler.cs" />
+    <Compile Include="Assets\Game\Scripts\UI\EventSystemGuard.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4PixelSpriteFactory.cs" />
     <Compile Include="Assets\Game\Scripts\GameStateBootstrap.cs" />
     <Compile Include="Assets\LockedDoor.cs" />
     <Compile Include="Assets\DialogueController.cs" />
     <Compile Include="Assets\ReceptionistQuest.cs" />
+    <Compile Include="Assets\Game\Scripts\VFX\MonsterSlashVFX.cs" />
     <Compile Include="Assets\Game\Scripts\Manager\SoundMixermanager.cs" />
     <Compile Include="Assets\BackToNightmare.cs" />
     <Compile Include="Assets\SceneTransition.cs" />
     <Compile Include="Assets\Game\Scripts\HintUI.cs" />
     <Compile Include="Assets\Game\Scripts\WireConnection.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4AudioSynth.cs" />
     <Compile Include="Assets\BackToCorridor.cs" />
     <Compile Include="Assets\Game\Scripts\UI\UIManager.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4HUDAndUI.cs" />
     <Compile Include="Assets\Game\Scripts\Manager\HintDisplayManager.cs" />
     <Compile Include="Assets\Game\Scripts\ChapterTransition.cs" />
     <Compile Include="Assets\Game\Scripts\GameState.cs" />
@@ -92,18 +107,28 @@
     <Compile Include="Assets\MainMenu.cs" />
     <Compile Include="Assets\MonsterAI.cs" />
     <Compile Include="Assets\Game\Scripts\UI\ItemData.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\CutsceneBadEndingDirector.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor3\Floor3Interactable.cs" />
     <Compile Include="Assets\Game\Scripts\ItemPickup.cs" />
     <Compile Include="Assets\Game\Scripts\DamageZone.cs" />
     <Compile Include="Assets\Game\Scripts\Animator.cs" />
     <Compile Include="Assets\Game\Scripts\Wire.cs" />
+    <Compile Include="Assets\Game\Scripts\Manager\CutsceneChap3Director.cs" />
     <Compile Include="Assets\Game\Scripts\PlayerMovement.cs" />
     <Compile Include="Assets\Game\Scripts\SceneSpawnPoint.cs" />
     <Compile Include="Assets\Game\Scripts\Quest.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor3\Floor3MonsterAI.cs" />
     <Compile Include="Assets\Game\Scripts\SaveData.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor3\Floor3AudioSynth.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4MapBuilder.cs" />
+    <Compile Include="Assets\Game\Scripts\VFX\CombatVFXManager.cs" />
     <Compile Include="Assets\Game\Scripts\Manager\SaveManager.cs" />
     <Compile Include="Assets\Game\Scripts\ElectricBoxInteractable.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor3\Floor3Controller.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\Floor4BossDomainController.cs" />
     <Compile Include="Assets\UI.cs" />
     <Compile Include="Assets\Game\Scripts\BedInteraction.cs" />
+    <Compile Include="Assets\Game\Scripts\Floor4\CutsceneGoodEndingDirector.cs" />
     <Compile Include="Assets\NPCDialogue.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -752,6 +777,14 @@
       <HintPath>Library\PackageCache\com.unity.collections@c70d71c1212e\Unity.Collections.LowLevel.ILSupport\Unity.Collections.LowLevel.ILSupport.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="UnityPipeline.System.Runtime.CompilerServices.Unsafe">
+      <HintPath>Library\PackageCache\com.unity.pipeline@5d81101b7228\Runtime\Plugins\CodeAnalysis\UnityPipeline.System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityPipeline.Microsoft.CodeAnalysis.CSharp">
+      <HintPath>Library\PackageCache\com.unity.pipeline@5d81101b7228\Runtime\Plugins\CodeAnalysis\UnityPipeline.Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="nunit.framework">
       <HintPath>Library\PackageCache\com.unity.ext.nunit@0198eae3b53e\net472\unity-custom\nunit.framework.dll</HintPath>
       <Private>False</Private>
@@ -760,12 +793,24 @@
       <HintPath>Library\PackageCache\com.unity.visualscripting@f7fc8a0b602c\Runtime\VisualScripting.Flow\Dependencies\NCalc\Unity.VisualScripting.Antlr3.Runtime.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="UnityPipeline.System.Reflection.Metadata">
+      <HintPath>Library\PackageCache\com.unity.pipeline@5d81101b7228\Runtime\Plugins\CodeAnalysis\UnityPipeline.System.Reflection.Metadata.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityPipeline.System.Collections.Immutable">
+      <HintPath>Library\PackageCache\com.unity.pipeline@5d81101b7228\Runtime\Plugins\CodeAnalysis\UnityPipeline.System.Collections.Immutable.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64\Runtime\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Mono.Cecil">
       <HintPath>Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff\Mono.Cecil.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityPipeline.Microsoft.CodeAnalysis">
+      <HintPath>Library\PackageCache\com.unity.pipeline@5d81101b7228\Runtime\Plugins\CodeAnalysis\UnityPipeline.Microsoft.CodeAnalysis.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="netstandard">
@@ -1352,6 +1397,10 @@
       <HintPath>Library\ScriptAssemblies\Unity.2D.Common.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Unity.Pipeline.IlInterpreter">
+      <HintPath>Library\ScriptAssemblies\Unity.Pipeline.IlInterpreter.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.AI.Navigation.Editor">
       <HintPath>Library\ScriptAssemblies\Unity.AI.Navigation.Editor.dll</HintPath>
       <Private>False</Private>
@@ -1392,6 +1441,10 @@
       <HintPath>Library\ScriptAssemblies\Unity.2D.Aseprite.Common.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Unity.Pipeline.Editor">
+      <HintPath>Library\ScriptAssemblies\Unity.Pipeline.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.AI.Assistant.Bridge.Editor">
       <HintPath>Library\ScriptAssemblies\Unity.AI.Assistant.Bridge.Editor.dll</HintPath>
       <Private>False</Private>
@@ -1406,6 +1459,10 @@
     </Reference>
     <Reference Include="Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary">
       <HintPath>Library\ScriptAssemblies\Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Pipeline">
+      <HintPath>Library\ScriptAssemblies\Unity.Pipeline.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.VisualScripting.Flow">
@@ -1442,6 +1499,10 @@
     </Reference>
     <Reference Include="Unity.Profiling.Core">
       <HintPath>Library\ScriptAssemblies\Unity.Profiling.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Pipeline.ScenePreview">
+      <HintPath>Library\ScriptAssemblies\Unity.Pipeline.ScenePreview.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.VisualScripting.State.Editor">
@@ -1578,6 +1639,10 @@
     </Reference>
     <Reference Include="Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric">
       <HintPath>Library\ScriptAssemblies\Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Pipeline.Attributes">
+      <HintPath>Library\ScriptAssemblies\Unity.Pipeline.Attributes.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.InternalAPIEditorBridge.ShaderGraph.Editor">

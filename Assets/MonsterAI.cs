@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
+using System.Collections.Generic;
 
 public class MonsterAI : MonoBehaviour
 {
@@ -33,6 +34,15 @@ public class MonsterAI : MonoBehaviour
     public float damageRange = 1.5f;        
     private float damageTimer = 0f;
     private bool playerInDamageZone = false;
+    private CircleCollider2D damageZoneCollider;
+
+    [Header("Attack VFX")]
+    [Tooltip("Optional custom slash VFX prefab. Leave empty to use built-in pixel-art MonsterSlashVFX.")]
+    public GameObject attackSlashPrefab;
+    [Tooltip("Optional custom slash sprite frames for built-in MonsterSlashVFX.")]
+    public Sprite[] customSlashFrames;
+    public float slashVFXScale = 1.15f;
+    private bool slashFlipToggle = false;
 
     [Header("Spawn Conditions")]
     [Tooltip("Only spawn during blackout (electricity out)")]
@@ -44,6 +54,38 @@ public class MonsterAI : MonoBehaviour
 
     private Vector2 lastDirect = Vector2.right;
     public static bool HasMonsterAppeared { get; private set; } = false;
+    public static readonly List<MonsterAI> ActiveMonsters = new List<MonsterAI>();
+
+    public bool IsDangerActive => isActiveAndEnabled && (!onlySpawnDuringBlackout || hasSpawned) && !isStunned;
+
+    public float AttackRange
+    {
+        get
+        {
+            float zoneRadius = 0f;
+            if (damageZoneCollider != null)
+            {
+                Vector3 scale = damageZoneCollider.transform.lossyScale;
+                zoneRadius = damageZoneCollider.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+            }
+            return Mathf.Max(damageRange, zoneRadius);
+        }
+    }
+
+    public float WarningRange => AttackRange * 2f;
+
+    void OnEnable()
+    {
+        if (!ActiveMonsters.Contains(this))
+        {
+            ActiveMonsters.Add(this);
+        }
+    }
+
+    void OnDisable()
+    {
+        ActiveMonsters.Remove(this);
+    }
 
     void Start()
     {
@@ -51,6 +93,8 @@ public class MonsterAI : MonoBehaviour
         
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponent<Animator>();
+        DamageZone dz = GetComponentInChildren<DamageZone>(true);
+        if (dz != null) damageZoneCollider = dz.GetComponent<CircleCollider2D>();
         if (agent == null)
         {
             Debug.LogError("[MonsterAI] NavMeshAgent component is missing.", this);
@@ -368,6 +412,8 @@ public class MonsterAI : MonoBehaviour
     {
         hasSpawned = false;
         HasMonsterAppeared = false; // Reset for next blackout cycle
+        playerInDamageZone = false;
+        damageTimer = 0f;
         SetMonsterVisible(false);
         Debug.Log("[MonsterAI] Monster despawned (power restored).", this);
     }
@@ -375,13 +421,49 @@ public class MonsterAI : MonoBehaviour
     {
         if (PlayerHealth.Instance != null)
         {
+            if (!PlayerHealth.Instance.IsAlive || PlayerHealth.Instance.IsInvincible)
+            {
+                return;
+            }
+
             if (SFXManager.Instance != null) SFXManager.Instance.PlaySFX(SFXManager.SFXType.MonsterAttack);
+            SpawnAttackSlashVFX();
             PlayerHealth.Instance.TakeDamage(damageAmount, gameObject);
             Debug.Log($"[MonsterAI] Damaged player for {damageAmount} HP.", this);
         }
         else
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlaySFX(SFXManager.SFXType.MonsterAttack);
+            SpawnAttackSlashVFX();
+            CombatVFXManager.Instance?.TriggerAttackHitEffect();
             Debug.LogWarning("[MonsterAI] PlayerHealth.Instance not found!", this);
         }
+    }
+
+    private void SpawnAttackSlashVFX()
+    {
+        Vector3 targetPos = player != null
+            ? player.position
+            : transform.position + (Vector3)(lastDirect.sqrMagnitude > 0.001f ? lastDirect.normalized : Vector2.right) * 0.75f;
+
+        slashFlipToggle = !slashFlipToggle;
+
+        if (attackSlashPrefab != null)
+        {
+            Vector2 dir = targetPos - transform.position;
+            float angle = dir.sqrMagnitude > 0.0001f ? Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg : 0f;
+            Vector3 spawnPos = Vector3.Lerp(transform.position, targetPos, 0.72f);
+            spawnPos.z = 0f;
+            Instantiate(attackSlashPrefab, spawnPos, Quaternion.Euler(0f, 0f, angle));
+            return;
+        }
+
+        MonsterSlashVFX.Spawn(transform.position, targetPos, slashFlipToggle, slashVFXScale, customSlashFrames);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(1f, 0.15f, 0.15f, 0.65f);
+        Gizmos.DrawWireSphere(transform.position, WarningRange);
     }
 }

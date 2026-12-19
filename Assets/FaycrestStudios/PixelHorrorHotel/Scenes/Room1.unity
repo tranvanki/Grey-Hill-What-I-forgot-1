@@ -33624,7 +33624,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1944534913
   m_SortingLayer: 5
-  m_SortingOrder: 0
+  m_SortingOrder: 5
   m_MaskInteraction: 0
   m_Sprite: {fileID: -4110470250704490267, guid: da2eccde5612e054da6889a7bd0faae7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -33670,7 +33670,7 @@ MonoBehaviour:
   showInteractHint: 1
   hintTextPickup: press F to pickup
   verboseLogs: 1
-  bypassPersistence: 0
+  bypassPersistence: 1
   unlocksFlashlight: 0
   onPickup:
     m_PersistentCalls:

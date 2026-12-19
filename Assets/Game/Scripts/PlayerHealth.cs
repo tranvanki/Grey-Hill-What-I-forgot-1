@@ -34,6 +34,9 @@ public class PlayerHealth : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool verboseLogs = true;
 
+    public event System.Action<int, int> OnHealthChanged;
+    public System.Action OnZeroHPOverride;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -107,6 +110,7 @@ public class PlayerHealth : MonoBehaviour
 
         UpdateUI();
         PlaySound(damageSound);
+        CombatVFXManager.Instance?.TriggerAttackHitEffect();
         StartCoroutine(DamageFlashEffect());
         StartCoroutine(InvincibilityCoroutine());
 
@@ -123,6 +127,12 @@ public class PlayerHealth : MonoBehaviour
 
         if (SFXManager.Instance != null) SFXManager.Instance.PlaySFX(SFXManager.SFXType.PlayerDie);
         PlaySound(deathSound);
+
+        if (OnZeroHPOverride != null)
+        {
+            OnZeroHPOverride.Invoke();
+            return;
+        }
 
         // Hiện death screen
         if (deathScreen != null)
@@ -191,6 +201,27 @@ public class PlayerHealth : MonoBehaviour
         {
             healthText.text = $"{currentHP} / {maxHP}";
         }
+
+        OnHealthChanged?.Invoke(currentHP, maxHP);
+    }
+
+    public void ConfigureHealth(int newMaxHP, int startHP)
+    {
+        maxHP = Mathf.Max(1, newMaxHP);
+        currentHP = Mathf.Clamp(startHP, 0, maxHP);
+        isInvincible = false;
+        UpdateUI();
+    }
+
+    public void RestoreFullHealth()
+    {
+        currentHP = maxHP;
+        isInvincible = false;
+        if (GameState.TryGet(out GameState state))
+        {
+            state.SetHP(currentHP);
+        }
+        UpdateUI();
     }
 
     void PlaySound(AudioClip clip)

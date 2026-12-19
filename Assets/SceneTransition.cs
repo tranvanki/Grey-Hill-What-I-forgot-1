@@ -10,8 +10,13 @@ public class SceneTransition : MonoBehaviour
     [Header("Timing")]
     public float transitionDelay = 1f;
 
+    [Header("Interaction Hint")]
+    public bool showInteractHint = true;
+    public string hintText = "Left click / [E] to open";
+
     private bool isLoading = false;
     private bool playerNearby = false;
+    private GUIStyle _hintStyle;
 
     //==========================================================
     // Transition to ANY scene
@@ -105,7 +110,14 @@ public class SceneTransition : MonoBehaviour
     //==========================================================
     void Update()
     {
-        if (playerNearby && Input.GetMouseButtonDown(0))
+        if (!playerNearby || isLoading) return;
+
+        bool clicked = Input.GetMouseButtonDown(0);
+        bool pressedE = (UnityEngine.InputSystem.Keyboard.current != null &&
+                         UnityEngine.InputSystem.Keyboard.current.eKey.wasPressedThisFrame)
+                        || Input.GetKeyDown(KeyCode.E);
+
+        if (clicked || pressedE)
         {
             SceneChange();
         }
@@ -113,7 +125,7 @@ public class SceneTransition : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (other.CompareTag("Player") || other.GetComponent<PlayerMovement>() != null)
         {
             playerNearby = true;
             Debug.Log("[Door] Player entered trigger.");
@@ -122,10 +134,32 @@ public class SceneTransition : MonoBehaviour
 
     void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (other.CompareTag("Player") || other.GetComponent<PlayerMovement>() != null)
         {
             playerNearby = false;
             Debug.Log("[Door] Player exited trigger.");
         }
+    }
+
+    void OnGUI()
+    {
+        if (!showInteractHint || !playerNearby || isLoading) return;
+        if (Camera.main == null) return;
+
+        if (_hintStyle == null)
+        {
+            _hintStyle = new GUIStyle(GUI.skin.box);
+            _hintStyle.fontSize = 18;
+            _hintStyle.fontStyle = FontStyle.Bold;
+            _hintStyle.normal.textColor = Color.white;
+            _hintStyle.alignment = TextAnchor.MiddleCenter;
+        }
+
+        Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 0.6f);
+        if (screenPos.z < 0f) return;
+
+        float w = 230f, h = 36f;
+        Rect rect = new Rect(screenPos.x - w / 2f, Screen.height - screenPos.y - h, w, h);
+        GUI.Box(rect, hintText, _hintStyle);
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
@@ -39,7 +40,13 @@ public class FlashlightController : MonoBehaviour
     private bool _hasLight = false;           
     private bool _isOn = false;                
     private bool _forceDisabledByScene = false; 
-    private Vector2 _facingDir = Vector2.down;  
+    private Vector2 _facingDir = Vector2.down;
+
+    public bool IsOn => _isOn;
+    public bool HasLight => _hasLight;
+    public Vector2 FacingDirection => _facingDir;
+    public float ConeLength => coneLength;
+    public float ConeAngle => coneAngle;
 
     void Awake()
     {    
@@ -77,24 +84,35 @@ public class FlashlightController : MonoBehaviour
 
     void Start()
     {
-        bool unlockedByGameState = GameState.TryGet(out GameState state)
-            && state.GetInventoryIDs().Contains("Flashlight");
-
-        _hasLight = startUnlocked || unlockedByGameState;
-
+        SyncUnlockStateFromProgress();
         ApplySceneGate(SceneManager.GetActiveScene().name);
-        if(!_hasLight && !_forceDisabledByScene)
+        if (!_hasLight && !_forceDisabledByScene)
         {
             SetFlashlight(false);
         }
+    }
 
+    private void SyncUnlockStateFromProgress()
+    {
+        bool unlockedByGameState = GameState.HasInstance &&
+            (GameState.Instance.HasSavedItem("flash_light") ||
+             GameState.Instance.HasSavedItem("flashlight_01") ||
+             GameState.Instance.HasSavedItem("Flashlight"));
+
+        bool unlockedByInventory = InventoryManager.Instance != null &&
+            InventoryManager.Instance.HasItem("flash_light");
+
+        _hasLight = _hasLight || startUnlocked || unlockedByGameState || unlockedByInventory;
     }
 
     void Update()
     {
         if (!_hasLight || _forceDisabledByScene) return;
 
-        if (Input.GetKeyDown(toggleKey))
+        bool togglePressed = (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame)
+            || Input.GetKeyDown(toggleKey);
+
+        if (togglePressed)
             SetFlashlight(!_isOn);
 
         UpdateRotation();
@@ -104,6 +122,7 @@ public class FlashlightController : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        SyncUnlockStateFromProgress();
         ApplySceneGate(scene.name);
     }
 
@@ -146,6 +165,29 @@ public class FlashlightController : MonoBehaviour
 
     }
 
+    public void ForceSetFlashlight(bool on)
+    {
+        if (!_hasLight && on) _hasLight = true;
+        SetFlashlight(on && !_forceDisabledByScene);
+    }
+
+    public bool IsPointIlluminated(Vector2 worldPos, float extraAnglePadding = 8f)
+    {
+        if (!_isOn || _forceDisabledByScene) return false;
+
+        Vector2 origin = transform.position;
+        Vector2 toTarget = worldPos - origin;
+        float dist = toTarget.magnitude;
+        if (dist > coneLength) return false;
+        if (dist < 0.2f) return true;
+
+        float angle = Vector2.Angle(_facingDir, toTarget / dist);
+        if (angle > coneAngle * 0.5f + extraAnglePadding) return false;
+
+        RaycastHit2D hit = Physics2D.Linecast(origin, worldPos, wallMask);
+        return hit.collider == null;
+    }
+
     private void SetFlashlight(bool on)
     {
         _isOn = on;
@@ -155,7 +197,7 @@ public class FlashlightController : MonoBehaviour
         if (spotLight2D != null) spotLight2D.enabled = on;
 
 
-        if (!on) _mesh.Clear();
+        if (!on && _mesh != null) _mesh.Clear();
     }
 
     public void BuildCone()

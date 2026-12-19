@@ -21,6 +21,11 @@ public class GameState : MonoBehaviour
     public int PlayerHP => _data.playerStats.hp;
     public bool ElectricityOut => _data.electricityOut;
     public bool ElevatorUnlocked => _data.elevatorUnlocked;
+    public bool Floor4BossDefeated => _data.floor4BossDefeated;
+    public bool Floor4MemoryReviewed => _data.floor4MemoryReviewed;
+    public bool UnlockedGoodEnding => _data.unlockedGoodEnding;
+    public bool UnlockedBadEnding => _data.unlockedBadEnding;
+    public string LastEndingReached => _data.lastEndingReached;
 
     public static bool TryGet(out GameState gameState)
     {
@@ -49,12 +54,51 @@ public class GameState : MonoBehaviour
             Instance = this;
             DontDestroyOnLoad(gameObject);
             _data = SaveManager.Load();
+            MigrateLegacyInventoryIDs();
             PreviousScene = _data.previousScene;
             Debug.Log($"[GameState] Loaded. Checkpoint: {_data.lastCheckpointScene}");
             
             SceneManager.sceneLoaded += OnSceneLoaded;
+            InventoryManager.Instance?.TryRestoreFromGameState();
         }
         else Destroy(gameObject);
+    }
+
+    private void MigrateLegacyInventoryIDs()
+    {
+        if (_data?.inventory?.itemIDs == null) return;
+
+        var migrated = new System.Collections.Generic.List<string>();
+        bool changed = false;
+
+        foreach (string raw in _data.inventory.itemIDs)
+        {
+            string canonical = InventoryManager.NormalizeItemID(raw);
+            if (string.IsNullOrEmpty(canonical))
+            {
+                changed = true;
+                continue;
+            }
+            if (!string.Equals(raw, canonical, System.StringComparison.Ordinal))
+            {
+                changed = true;
+            }
+            if (!migrated.Contains(canonical))
+            {
+                migrated.Add(canonical);
+            }
+            else
+            {
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            _data.inventory.itemIDs = migrated;
+            SaveGame();
+            Debug.Log($"[GameState] Migrated legacy saved inventory IDs ({migrated.Count} canonical item(s)).");
+        }
     }
 
     private void OnDestroy()
@@ -151,6 +195,27 @@ public class GameState : MonoBehaviour
         SaveGame(); 
     }
 
+    // ── Chapter 5 (Floor 4 Finale) ───────────────────────────────
+    public void MarkFloor4BossDefeated()
+    {
+        _data.floor4BossDefeated = true;
+        SaveGame();
+    }
+
+    public void MarkFloor4MemoryReviewed()
+    {
+        _data.floor4MemoryReviewed = true;
+        SaveGame();
+    }
+
+    public void RecordEnding(bool isGood)
+    {
+        if (isGood) _data.unlockedGoodEnding = true;
+        else _data.unlockedBadEnding = true;
+        _data.lastEndingReached = isGood ? "GoodEnding" : "BadEnding";
+        SaveGame();
+    }
+
     // ── Player Stats ─────────────────────────────────────────────
     public void SetHP(int value) => _data.playerStats.hp = value;
 
@@ -158,19 +223,43 @@ public class GameState : MonoBehaviour
     public System.Collections.Generic.List<string> GetInventoryIDs() =>
         _data.inventory.itemIDs;
 
+    public bool HasSavedItem(string itemID)
+    {
+        if (_data?.inventory?.itemIDs == null || string.IsNullOrWhiteSpace(itemID)) return false;
+        string canonical = InventoryManager.NormalizeItemID(itemID);
+        foreach (string saved in _data.inventory.itemIDs)
+        {
+            if (string.Equals(saved, itemID, System.StringComparison.Ordinal) ||
+                string.Equals(InventoryManager.NormalizeItemID(saved), canonical, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void AddItem(string itemID)
     {
-        if (!_data.inventory.itemIDs.Contains(itemID))
+        string canonical = InventoryManager.NormalizeItemID(itemID);
+        if (string.IsNullOrEmpty(canonical)) return;
+
+        if (!_data.inventory.itemIDs.Contains(canonical))
         {
-            _data.inventory.itemIDs.Add(itemID);
+            _data.inventory.itemIDs.Add(canonical);
             SaveGame();
         }
     }
 
     public void RemoveItem(string itemID)
     {
-        _data.inventory.itemIDs.Remove(itemID);
-        SaveGame();
+        string canonical = InventoryManager.NormalizeItemID(itemID);
+        bool removed = _data.inventory.itemIDs.RemoveAll(
+            id => string.Equals(id, itemID, System.StringComparison.Ordinal) ||
+                  string.Equals(InventoryManager.NormalizeItemID(id), canonical, System.StringComparison.OrdinalIgnoreCase)) > 0;
+        if (removed)
+        {
+            SaveGame();
+        }
     }
 
     // ── Puzzle ───────────────────────────────────────────────────

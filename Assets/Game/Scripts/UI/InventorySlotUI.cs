@@ -11,6 +11,47 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnte
     [HideInInspector] public int slotIndex;        // Set automatically by InventoryManager
 
     private ItemData _item;                        // Item currently stored in this slot (null = empty)
+    private Image _slotBackground;
+
+    private void Awake()
+    {
+        EnsureIconImage();
+    }
+
+    private void EnsureIconImage()
+    {
+        if (_slotBackground == null)
+        {
+            _slotBackground = GetComponent<Image>();
+        }
+
+        // If iconImage is missing or accidentally points to the slot's own background Image,
+        // create/use a dedicated child Icon Image so ClearSlot() never hides the slot frame.
+        if (iconImage == null || iconImage == _slotBackground)
+        {
+            Transform existing = transform.Find("Icon");
+            if (existing != null && existing.TryGetComponent(out Image childImg))
+            {
+                iconImage = childImg;
+            }
+            else
+            {
+                GameObject iconGO = new GameObject("Icon");
+                iconGO.transform.SetParent(transform, false);
+                RectTransform rt = iconGO.AddComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = new Vector2(8f, 8f);
+                rt.offsetMax = new Vector2(-8f, -8f);
+
+                Image img = iconGO.AddComponent<Image>();
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                img.color = new Color(1f, 1f, 1f, 0f);
+                iconImage = img;
+            }
+        }
+    }
 
     // ─────────────────────────────────────────────────────────────
     //  Public API
@@ -22,13 +63,14 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnte
     /// <summary>Place an item in this slot and show its icon.</summary>
     public void SetItem(ItemData data)
     {
+        EnsureIconImage();
         _item = data;
         if (iconImage != null)
         {
             iconImage.sprite = data != null ? data.icon : null;
             // Hiện icon khi có item, trong suốt khi trống (không tắt Image để slot nền vẫn hiện)
             Color c = iconImage.color;
-            c.a = data != null ? 1f : 0f;
+            c.a = data != null && data.icon != null ? 1f : 0f;
             iconImage.color = c;
         }
     }
@@ -36,6 +78,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnte
     /// <summary>Remove the item from this slot and clear the icon.</summary>
     public void ClearSlot()
     {
+        EnsureIconImage();
         _item = null;
         if (iconImage != null)
         {

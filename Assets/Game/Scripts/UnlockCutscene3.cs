@@ -13,18 +13,20 @@ public class UnlockCutscene3 : MonoBehaviour
 
     public void CheckAndLoadCutscene()
     {
+        bool hasItem = InventoryManager.Instance != null && InventoryManager.Instance.HasItem(itemID);
         if (GameState.TryGet(out GameState state))
         {
-            
-            if (state.GetInventoryIDs().Contains(itemID))
-            {
-                Debug.Log("Picked " + itemID + ",  load Cutscene 3...");
-                SceneManager.LoadScene("CutsceneChap3");
-            }
-            else
-            {
-                Debug.Log("Not picked " + itemID + ", cannot open cutscene!");
-            }
+            hasItem = hasItem || state.HasSavedItem(itemID) || state.GetInventoryIDs().Contains(itemID);
+        }
+
+        if (hasItem)
+        {
+            Debug.Log("Picked " + itemID + ",  load Cutscene 3...");
+            SceneManager.LoadScene("CutsceneChap3");
+        }
+        else
+        {
+            Debug.Log("Not picked " + itemID + ", cannot open cutscene!");
         }
     }
 }

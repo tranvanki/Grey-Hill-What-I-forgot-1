@@ -20,6 +20,15 @@ public class MainMenu : MonoBehaviour
         if (SFXManager.Instance != null) SFXManager.Instance.PlaySFX(SFXManager.SFXType.ClickButton);
         buttonClickSound.Play();
 
+        if (GameState.TryGet(out GameState state))
+        {
+            state.DeleteSave();
+        }
+        if (InventoryManager.Instance != null)
+        {
+            InventoryManager.Instance.RestoreItems(new System.Collections.Generic.List<string>());
+        }
+
         yield return new WaitForSeconds(buttonClickSound.clip.length);
 
         SceneManager.LoadScene("HospitalScene");

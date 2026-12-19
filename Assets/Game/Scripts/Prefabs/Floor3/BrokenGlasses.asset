@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66dffc19b7a844f40a3319e37e9e697e, type: 3}
+  m_Name: BrokenGlasses
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemID: broken_glasses
+  itemName: Broken Glasses
+  description: "Cracked spectacles from the missing neighbor. One lens is shattered."
+  icon: {fileID: 21300000, guid: 74012d12ce22bb8f773570a4014ee04f, type: 3}
+  itemType: 4
+  unlocksID: 

@@ -50,6 +50,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/FaycrestStudios/PixelHorrorHotel/Scenes/CutsceneChap3.unity
     guid: afab70a4b81d79f4980badfd6c5ff87d
+  - enabled: 1
+    path: Assets/FaycrestStudios/PixelHorrorHotel/Scenes/Floor3.unity
+    guid: d82cae5c45e89645a105e614827377be
+  - enabled: 1
+    path: Assets/FaycrestStudios/PixelHorrorHotel/Scenes/Floor4.unity
+    guid: ad4b8167df2a5b4b18f428835675378d
+  - enabled: 1
+    path: Assets/FaycrestStudios/PixelHorrorHotel/Scenes/CutsceneGoodEnding.unity
+    guid: d2b27d3d8494e517b5dea740567339af
+  - enabled: 1
+    path: Assets/FaycrestStudios/PixelHorrorHotel/Scenes/CutsceneBadEnding.unity
+    guid: cdf286f4d6984c74ad0396399356e539
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: cb8b079917f74e8428e39a87a1d2ed27, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

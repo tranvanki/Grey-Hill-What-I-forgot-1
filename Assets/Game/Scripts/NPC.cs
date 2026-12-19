@@ -17,6 +17,11 @@ public class NPC : MonoBehaviour
 
     [Header("Interaction ")]
     public float interactRange = 2f;
+    public bool showInteractHint = true;
+    public string hintText = "Left click / [E] to talk";
+    private bool _inRange = false;
+    private Transform _player;
+    private GUIStyle _hintStyle;
 
     [Header("Events ")]
     public UnityEvent onDialogueComplete;
@@ -87,7 +92,34 @@ public class NPC : MonoBehaviour
 
     void Update()
     {
+        if (_player == null)
+        {
+            GameObject p = GameObject.FindWithTag("Player");
+            if (p != null) _player = p.transform;
+            else
+            {
+                PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
+                if (pm != null) _player = pm.transform;
+            }
+        }
+
+        if (_player == null)
+        {
+            _inRange = false;
+            return;
+        }
+
+        float dist = Vector2.Distance(transform.position, _player.position);
+        _inRange = dist <= interactRange;
+
+        if (_inRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            Interact();
+            return;
+        }
+
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
+        if (Camera.main == null) return;
 
         Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorld);
@@ -96,15 +128,31 @@ public class NPC : MonoBehaviour
         foreach (var h in hits)
             if (h.gameObject == gameObject) { clickedMe = true; break; }
 
-        if (!clickedMe) return;
-
-        GameObject player = GameObject.FindWithTag("Player");
-        if (player == null) return;
-
-        float dist = Vector2.Distance(transform.position, player.transform.position);
-        if (dist > interactRange) return;
+        if (!clickedMe || !_inRange) return;
 
         Interact();
+    }
+
+    void OnGUI()
+    {
+        if (!showInteractHint || !_inRange || isDialogueActive) return;
+        if (Camera.main == null) return;
+
+        if (_hintStyle == null)
+        {
+            _hintStyle = new GUIStyle(GUI.skin.box);
+            _hintStyle.fontSize = 18;
+            _hintStyle.fontStyle = FontStyle.Bold;
+            _hintStyle.normal.textColor = Color.white;
+            _hintStyle.alignment = TextAnchor.MiddleCenter;
+        }
+
+        Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 0.9f);
+        if (screenPos.z < 0f) return;
+
+        float w = 230f, h = 36f;
+        Rect rect = new Rect(screenPos.x - w / 2f, Screen.height - screenPos.y - h, w, h);
+        GUI.Box(rect, hintText, _hintStyle);
     }
 
     public void NextLine()

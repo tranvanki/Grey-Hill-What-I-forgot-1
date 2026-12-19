@@ -11,6 +11,7 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 6f;
     public Rigidbody2D rg;
     public float targetSpeed = 0f;
+    [HideInInspector] public bool movementLocked = false;
 
     private Vector2 moveInput;
     private bool isRunning = false;
@@ -45,15 +46,30 @@ public class PlayerMovement : MonoBehaviour
 
      void Update()
     {
+        if (movementLocked)
+        {
+            moveInput = Vector2.zero;
+            isRunning = false;
+            targetSpeed = 0f;
+            if (animator != null)
+            {
+                animator.SetFloat("speed", 0f);
+            }
+            return;
+        }
+
       // 1. KIỂM TRA INPUT LUÔN PHẢI ĐẶT TRONG UPDATE
         if (Keyboard.current != null)
         {
-            float x = (Keyboard.current.dKey.isPressed ? 1f : 0f) + (Keyboard.current.aKey.isPressed ? -1f : 0f);
-            float y = (Keyboard.current.wKey.isPressed ? 1f : 0f) + (Keyboard.current.sKey.isPressed ? -1f : 0f);
+            float x = ((Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) ? 1f : 0f)
+                    + ((Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) ? -1f : 0f);
+            float y = ((Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) ? 1f : 0f)
+                    + ((Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) ? -1f : 0f);
             moveInput = new Vector2(x, y);
+            if (moveInput.sqrMagnitude > 1f) moveInput.Normalize();
 
             // Kiểm tra phím Shift an toàn tại đây
-            isRunning = Keyboard.current.leftShiftKey.isPressed;
+            isRunning = Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed;
         }
         else
         {

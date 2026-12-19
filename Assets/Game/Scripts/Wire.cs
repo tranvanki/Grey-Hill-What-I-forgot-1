@@ -22,8 +22,8 @@ public class Wire : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        // Validate type
-        if (type == 0 || type >= wirePrefabs.Length || wirePrefabs[type] == null)
+        // Validate type (allow type 0 = EmptyCell when wirePrefabs[0] is assigned)
+        if (type < 0 || type >= wirePrefabs.Length || wirePrefabs[type] == null)
         {
             return;
         }
@@ -32,7 +32,19 @@ public class Wire : MonoBehaviour
         GameObject wireVisual = Instantiate(wirePrefabs[type], transform);
         wireVisual.transform.localPosition = Vector3.zero;
         wireVisual.transform.localRotation = Quaternion.identity;
-        wireVisual.transform.localScale = new Vector3(48f / 99f, 48f / 100f, 1f);
+        wireVisual.transform.localScale = Vector3.one;
+
+        // Auto-fit SpriteRenderer to exact 1x1 world grid cell regardless of sprite pixel size or PPU
+        SpriteRenderer sr = wireVisual.GetComponentInChildren<SpriteRenderer>();
+        if (sr != null && sr.sprite != null)
+        {
+            Vector2 spriteSize = sr.sprite.bounds.size;
+            if (spriteSize.x > 0f && spriteSize.y > 0f)
+            {
+                sr.transform.localPosition = Vector3.zero;
+                sr.transform.localScale = new Vector3(1f / spriteSize.x, 1f / spriteSize.y, 1f);
+            }
+        }
         // Populate connect boxes (Assuming child 0 is the sprite, and children 1+ are connection points)
         connectBoxes.Clear();
         for (int i = 1; i < wireVisual.transform.childCount; i++)

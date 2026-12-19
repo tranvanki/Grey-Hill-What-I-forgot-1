@@ -44,6 +44,11 @@ public class SaveData
    
     public bool electricityOut = false;
     public bool elevatorUnlocked = false;
+    public bool floor4BossDefeated = false;
+    public bool floor4MemoryReviewed = false;
+    public bool unlockedGoodEnding = false;
+    public bool unlockedBadEnding = false;
+    public string lastEndingReached = "";
 
     public InventorySaveData inventory = new InventorySaveData();
     public QuestSaveData quests = new QuestSaveData();

@@ -20,7 +20,7 @@ public class LockedDoor : MonoBehaviour
 
     [Header("Hint")]
     [SerializeField] private bool showInteractHint = true;
-    [SerializeField] private string hintText = "Left click to interact";
+    [SerializeField] private string hintText = "Left click / [E] to interact";
     private GUIStyle _hintStyle;
 
     private float _hintTimer;
@@ -36,6 +36,11 @@ public class LockedDoor : MonoBehaviour
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) player = p.transform;
+            else
+            {
+                PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
+                if (pm != null) player = pm.transform;
+            }
         }
 
         _inRange = player != null &&
@@ -48,8 +53,16 @@ public class LockedDoor : MonoBehaviour
                 lockedHint.SetActive(false);
         }
 
+        if (_inRange && UnityEngine.InputSystem.Keyboard.current != null &&
+            UnityEngine.InputSystem.Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            TryOpenDoor();
+            return;
+        }
+
         if (UnityEngine.InputSystem.Mouse.current == null) return;
         if (!UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame) return;
+        if (Camera.main == null) return;
 
         Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(
             UnityEngine.InputSystem.Mouse.current.position.ReadValue());
@@ -119,7 +132,7 @@ public class LockedDoor : MonoBehaviour
         Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 0.6f);
         if (screenPos.z < 0f) return;
 
-        float w = 200f, h = 36f;
+        float w = 240f, h = 36f;
         Rect rect = new Rect(screenPos.x - w / 2f, Screen.height - screenPos.y - h, w, h);
         GUI.Box(rect, hintText, _hintStyle);
     }

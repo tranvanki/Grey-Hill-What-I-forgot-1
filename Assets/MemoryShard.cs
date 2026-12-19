@@ -14,6 +14,9 @@ public class MemoryShard : MonoBehaviour
 
     [Header("UI Hint")]
     [SerializeField] private GameObject hintUI;
+    [SerializeField] private string fallbackHintText = "Press F to collect";
+    private bool _inRange;
+    private GUIStyle _hintStyle;
 
     [Header("Cutscene")]
     
@@ -47,7 +50,17 @@ public class MemoryShard : MonoBehaviour
 
     private void Update()
     {
-        if (player == null) return;
+        if (player == null)
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) player = p.transform;
+            else
+            {
+                PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
+                if (pm != null) player = pm.transform;
+            }
+            if (player == null) return;
+        }
 
         // Show memory shard ONLY after electric puzzle is solved (elevator unlocked)
         if (GameState.TryGet(out GameState state))
@@ -76,6 +89,7 @@ public class MemoryShard : MonoBehaviour
         // Check distance
         float distance = Vector2.Distance(transform.position, player.position);
         bool inRange = distance <= interactRange;
+        _inRange = inRange;
         // Show/hide hint UI based on distance
         if (hintUI != null)
         {
@@ -121,5 +135,26 @@ public class MemoryShard : MonoBehaviour
     }
 
     gameObject.SetActive(false);
+    }
+
+    private void OnGUI()
+    {
+        if (!_inRange || hintUI != null || Camera.main == null) return;
+
+        if (_hintStyle == null)
+        {
+            _hintStyle = new GUIStyle(GUI.skin.box);
+            _hintStyle.fontSize = 18;
+            _hintStyle.fontStyle = FontStyle.Bold;
+            _hintStyle.normal.textColor = Color.white;
+            _hintStyle.alignment = TextAnchor.MiddleCenter;
+        }
+
+        Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 0.6f);
+        if (screenPos.z < 0f) return;
+
+        float w = 200f, h = 36f;
+        Rect rect = new Rect(screenPos.x - w / 2f, Screen.height - screenPos.y - h, w, h);
+        GUI.Box(rect, fallbackHintText, _hintStyle);
     }
 }

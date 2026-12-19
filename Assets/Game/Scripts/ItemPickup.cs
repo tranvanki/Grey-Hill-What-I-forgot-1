@@ -31,39 +31,62 @@ public class ItemPickup : MonoBehaviour
     private bool _isPickedUp          = false;
     private bool _awaitingDialogueClose = false;
 
-    void Start()
-    {   if (unlocksFlashlight && FlashlightController.Instance == null)
+    private string GetCanonicalItemID()
     {
-        Debug.LogError($"[ItemPickup] {gameObject.name} unlocks flashlight but FlashlightController.Instance is NULL!", this);
+        if (itemData != null && !string.IsNullOrWhiteSpace(itemData.itemID))
+            return InventoryManager.NormalizeItemID(itemData.itemID);
+        return InventoryManager.NormalizeItemID(pickupID);
     }
-        if (!bypassPersistence && !string.IsNullOrEmpty(pickupID))
+
+    private bool IsAlreadyCollected()
+    {
+        string canonicalID = GetCanonicalItemID();
+        if (string.IsNullOrEmpty(canonicalID)) return false;
+
+        if (InventoryManager.Instance != null && InventoryManager.Instance.HasItem(canonicalID))
+            return true;
+
+        if (GameState.TryGet(out GameState state))
         {
-            if (GameState.TryGet(out GameState state))
+            if (state.HasSavedItem(canonicalID)) return true;
+            if (!string.IsNullOrEmpty(pickupID) && state.HasSavedItem(pickupID)) return true;
+        }
+
+        return false;
+    }
+
+    void Start()
+    {
+        if (!bypassPersistence)
+        {
+            if (IsAlreadyCollected())
             {
-                if (state.GetInventoryIDs().Contains(pickupID))
+                _isPickedUp = true;
+                SetPickupVisible(false);
+                if (verboseLogs)
                 {
-                   
-                    gameObject.SetActive(false);
-                    return;
+                    Debug.Log($"[ItemPickup] {gameObject.name} ('{GetCanonicalItemID()}') already collected. Hiding pickup.", this);
                 }
-                else
-                {
-                    if (verboseLogs)
-                    {
-                        Debug.Log($"[ItemPickup] {gameObject.name} (pickupID={pickupID}) not picked up. Showing normally.", this);
-                    }
-                }
+                return;
             }
-            else
+            else if (verboseLogs)
             {
-                Debug.LogWarning($"[ItemPickup] GameState not existed, skipping persistence check.", this);
+                Debug.Log($"[ItemPickup] {gameObject.name} ('{GetCanonicalItemID()}') not picked up. Showing normally.", this);
             }
         }
-        else if (bypassPersistence && verboseLogs)
+        else if (verboseLogs)
         {
             Debug.Log($"[ItemPickup] {gameObject.name}: bypassPersistence=true, item will not be hidden even if picked up.", this);
         }
 
+    }
+
+    private void SetPickupVisible(bool visible)
+    {
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        Collider2D col = GetComponent<Collider2D>();
+        if (sr != null) sr.enabled = visible;
+        if (col != null) col.enabled = visible;
     }
 
     void Update()
@@ -72,6 +95,11 @@ public class ItemPickup : MonoBehaviour
         {
             GameObject playerGO = GameObject.FindGameObjectWithTag("Player");
             if (playerGO != null) _player = playerGO.transform;
+            else
+            {
+                PlayerMovement pm = FindAnyObjectByType<PlayerMovement>();
+                if (pm != null) _player = pm.transform;
+            }
         }
         
         //reset save data for testing
@@ -164,7 +192,9 @@ public class ItemPickup : MonoBehaviour
             Debug.LogWarning("[ItemPickup] InventoryManager not found!");
             return;
         }
-        bool success = InventoryManager.Instance.AddItem(itemData);
+        string canonicalID = GetCanonicalItemID();
+        bool alreadyOwned = !string.IsNullOrEmpty(canonicalID) && InventoryManager.Instance.HasItem(canonicalID);
+        bool success = alreadyOwned && bypassPersistence ? true : InventoryManager.Instance.AddItem(itemData);
         if (!success)
         {
             if (verboseLogs) Debug.LogWarning($"[ItemPickup] Failed to add {itemData.itemName} to inventory.", this);
@@ -175,33 +205,41 @@ public class ItemPickup : MonoBehaviour
             Debug.Log($"[ItemPickup] Successfully picked up {itemData.itemName}!", this);
         }
         _isPickedUp = true;
-        if (!string.IsNullOrEmpty(pickupID))
+        if (!string.IsNullOrEmpty(canonicalID))
         {
             if (GameState.TryGet(out GameState state))
             {
-                state.AddItem(pickupID);
-                Debug.Log($"[ItemPickup] Saved {pickupID} to GameState for persistence.", this);
+                state.AddItem(canonicalID);
+                Debug.Log($"[ItemPickup] Saved canonical itemID '{canonicalID}' to GameState for persistence.", this);
             }
         }
         if (unlocksFlashlight)
         {
-            FlashlightController.Instance?.UnlockFlashlight();
+            FlashlightController fc = ResolveFlashlightController();
+            if (fc != null)
+            {
+                fc.UnlockFlashlight();
+            }
+            else if (verboseLogs)
+            {
+                Debug.LogWarning("[ItemPickup] Flashlight picked up and saved to GameState; will unlock once AdultMia/FlashlightController loads.", this);
+            }
         }
         onPickup?.Invoke();
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        Collider2D col = GetComponent<Collider2D>();
-        if (sr != null) 
-        {
-            sr.enabled = false;
-            if (verboseLogs) Debug.Log($"[ItemPickup] Disabled SpriteRenderer on {gameObject.name}", this);
-        }
-        if (col != null) 
-        {
-            col.enabled = false;
-            if (verboseLogs) Debug.Log($"[ItemPickup] Disabled Collider2D on {gameObject.name}", this);
-        }
+        SetPickupVisible(false);
       
         if (verboseLogs) Debug.Log($"[ItemPickup] Pickup complete. GameObject still active: {gameObject.activeInHierarchy}", this);
+    }
+
+    private FlashlightController ResolveFlashlightController()
+    {
+        if (FlashlightController.Instance != null) return FlashlightController.Instance;
+        if (_player != null)
+        {
+            FlashlightController onPlayer = _player.GetComponentInChildren<FlashlightController>(true);
+            if (onPlayer != null) return onPlayer;
+        }
+        return FindAnyObjectByType<FlashlightController>(FindObjectsInactive.Include);
     }
     }
 
